@@ -1,11 +1,9 @@
- Authorized access only. Northline Systems. 
 Building configuration...
 
   
-Current configuration : 3006 bytes
+Current configuration : 3007 bytes
 !
-! Last configuration change at 09:02:48 UTC Wed Feb 6 2036 by admin
-! NVRAM config last updated at 14:45:02 UTC Fri Nov 27 2026 by admin
+! Last configuration change at 07:12:37 UTC Wed Feb 6 2036 by admin
 !
 version 15.7
 no service pad
@@ -19,6 +17,7 @@ boot-start-marker
 boot-end-marker
 !
 !
+logging buffered 16384 informational
 enable secret <removed>
 !
 no aaa new-model
@@ -106,7 +105,7 @@ interface FastEthernet3
  no ip address
 !
 interface FastEthernet4
- description BR-ISP
+ description CIRCUIT: NL-ISP VLAN 902 to 203.0.113.5
  ip address 203.0.113.6 255.255.255.252
  ip nat outside
  ip virtual-reassembly in
@@ -125,7 +124,7 @@ interface Vlan1
  no ip address
 !
 interface Vlan30
- description Users
+ description USERS
  ip address 10.20.30.1 255.255.255.0
  ip nat inside
  ip virtual-reassembly in
