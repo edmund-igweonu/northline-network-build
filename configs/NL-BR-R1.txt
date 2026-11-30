@@ -2,9 +2,9 @@
 Building configuration...
 
   
-Current configuration : 3136 bytes
+Current configuration : 3319 bytes
 !
-! Last configuration change at 21:51:49 NST Sun Nov 29 2026 by admin
+! Last configuration change at 21:40:13 NST Thu Feb 28 2002 by admin
 !
 version 15.7
 no service pad
@@ -85,6 +85,14 @@ controller Cellular 0
 !
 interface Loopback0
  ip address 10.255.0.2 255.255.255.255
+!
+interface Tunnel0
+ description NL-BR-TUNNEL
+ ip address 172.16.1.2 255.255.255.252
+ ip mtu 1476
+ ip tcp adjust-mss 1436
+ tunnel source FastEthernet4
+ tunnel destination 203.0.113.2
 !
 interface FastEthernet0
  switchport trunk native vlan 999
