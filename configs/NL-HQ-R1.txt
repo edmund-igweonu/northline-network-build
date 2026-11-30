@@ -2,15 +2,14 @@
 Building configuration...
 
   
-Current configuration : 3408 bytes
+Current configuration : 3467 bytes
 !
-! Last configuration change at 13:57:10 UTC Fri Nov 27 2026 by admin
-! NVRAM config last updated at 14:45:14 UTC Fri Nov 27 2026 by admin
+! Last configuration change at 21:30:39 NST Sun Nov 29 2026 by admin
 !
 version 15.7
 no service pad
-service timestamps debug datetime msec
-service timestamps log datetime msec
+service timestamps debug datetime msec localtime show-timezone
+service timestamps log datetime msec localtime show-timezone
 service password-encryption
 !
 hostname NL-HQ-R1
@@ -22,6 +21,8 @@ boot-end-marker
 enable secret <removed>
 !
 no aaa new-model
+clock timezone NST -3 30
+clock summer-time NDT recurring
 !
 !
 !
@@ -205,5 +206,6 @@ line vty 5 15
  login local
  transport input ssh
 !
+ntp server 203.0.113.1
 !
 end

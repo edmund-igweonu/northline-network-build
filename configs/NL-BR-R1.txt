@@ -1,14 +1,15 @@
+ Authorized access only. Northline Systems. 
 Building configuration...
 
   
-Current configuration : 3007 bytes
+Current configuration : 3136 bytes
 !
-! Last configuration change at 07:12:37 UTC Wed Feb 6 2036 by admin
+! Last configuration change at 21:51:49 NST Sun Nov 29 2026 by admin
 !
 version 15.7
 no service pad
-service timestamps debug datetime msec
-service timestamps log datetime msec
+service timestamps debug datetime msec localtime show-timezone
+service timestamps log datetime msec localtime show-timezone
 service password-encryption
 !
 hostname NL-BR-R1
@@ -21,6 +22,8 @@ logging buffered 16384 informational
 enable secret <removed>
 !
 no aaa new-model
+clock timezone NST -3 30
+clock summer-time NDT recurring
 !
 !
 !
@@ -187,5 +190,6 @@ line vty 5 15
  login local
  transport input ssh
 !
+ntp server 203.0.113.5
 !
 end
