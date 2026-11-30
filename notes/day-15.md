@@ -1,12 +1,14 @@
-# Day 15: NTP and log timestamps 
+# Day 15: NTP and log timestamps
 Ticket: NL-115
 
 ## Predictions:
 What stratum will NL-HQ-R1 report once it's synced, and what stratum will NL-HQ-SW1 report? HQ-R1 and BR-R1 will be stratum 4 after synchronization. NL-HQ-SW1 will be stratum 5. (Correct)
 
-How long after configuring it do you expect a router to show as synchronized? Is it instant, a few seconds, or minutes? Why? A few minutes for the synchronization to calibrate. NTP collects several samples from a server, filters them and then selects a source. (Correct)
+How long after configuring it do you expect a router to show as synchronized? Is it instant, a few seconds, or minutes? Why? A few minutes for the synchronization to calibrate. NTP collects several samples from a server, filters them and then selects a source.
+Result: Not measured. I didn't time how long each device took to show as synchronized.
 
 If you reload NL-BR-R1 after this, will show clock be correct the moment it boots, or will it be wrong for a while? As long as I open the GNS3 project with the node started, it will be wrong for a while before adjusting.
+Result: Not tested yet (see Still to test). My reasoning was off. After a reload the 881's clock starts wrong whether or not the ISP node is running, and stays wrong until NTP syncs again. The ISP node being up only decides whether it can sync.
 
 
 ## What I built:
@@ -91,28 +93,35 @@ NL-HQ-SW1#sh clock detail
 21:15:06.368 NST Sun Nov 29 2026
 Time source is NTP
 ```
+- Confirmed the time zone and daylight saving rule in the running config (same two lines on all three devices, NL-HQ-R1 shown).
+```
+clock timezone NST -3 30
+clock summer-time NDT recurring
+```
 - Tested by shut Fa1 on NL-BR-R1.
 ```
 Nov 29 21:49:10.186 NST: %LINK-5-CHANGED: Interface FastEthernet1, changed state to administratively down
 ```
+- Only captured a log line from NL-BR-R1. Log lines from NL-HQ-R1 and NL-HQ-SW1 still to add (see Still to test).
 
 ## What went wrong:
 
 - Initially configured the ISP router to local time instead of UTC. 
 - First noticed after running sh clock command on NL-BR-R1 to see it was off by exactly my UTC offset (3h 30 mins).
 - Fixed by configuring the NTP master ISP node to current UTC time with clock set command.
-- NTP passed the wrong time without complaint because the client trusts its server to be correct. A master with a hand-set clock is only as right as whoever sets it. Real networks give clients several upstream sources, so one bad clock gets outvoted. 
-- Bouncing Fa4 cut BR-R1 off from its only NTP server, so log timestamps showed a leading dot (time set but not synced). Used the unused Fa1 for the log test instead.
+- NTP passed the wrong time without complaint because the client trusts its server to be correct. A master with a hand-set clock is only as right as whoever sets it. Real networks give clients several (three or more) upstream sources, so one bad clock gets outvoted. With only two, NTP can see they disagree but can't tell which one is wrong. 
+- Bouncing Fa4 cut BR-R1 off from its only NTP server, so log timestamps showed a leading dot (clock was synced before but NTP has since lost sync; a clock that was never synced shows an asterisk instead). Used the unused Fa1 for the log test instead.
 
 ## Why it works:
 - NTP is a UDP protocol that synchronizes multiple network devices to a single UTC standard.
 - NTP clients poll servers over UDP 123, with each reply carrying timestamps, which are used to work out delay and offset.
-- Stratum counts hops from the reference, so the ISP is 3 and routers 4 and switch 5.
--  NTP always carries UTC, the time zone only changes the display. 
+- The ISP is stratum 3 because I configured it as master at stratum 3, using its own hand-set clock as the reference (127.127.7.1). From there stratum counts hops, so the routers are 4 and the switch is 5.
+- NTP always carries UTC, the time zone only changes the display. 
 - Makes logging across multiple switches, routers and other network devices accurate. 
 
 ## Still to test:
-- Reload NL-BR-R1 and check show clock at boot. 
+- Reload NL-BR-R1, check show clock at boot and time how long it takes to sync.
+- Capture a log line with local timestamps from NL-HQ-R1 and NL-HQ-SW1.
 
 ## Limitations:
 - The SG105E (NL-BR-SW1) does not have NTP. Its web UI has no NTP settings. 
