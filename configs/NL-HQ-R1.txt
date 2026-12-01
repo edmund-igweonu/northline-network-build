@@ -2,9 +2,9 @@
 Building configuration...
 
   
-Current configuration : 3650 bytes
+Current configuration : 3975 bytes
 !
-! Last configuration change at 21:49:41 NST Thu Feb 28 2002 by admin
+! Last configuration change at 22:09:11 NST Thu Feb 28 2002 by admin
 !
 version 15.7
 no service pad
@@ -18,7 +18,7 @@ boot-start-marker
 boot-end-marker
 !
 !
-enable secret <removed>
+enable secret 5 $1$SU48$UKvKX.nnAJdHJ7wTQBIqC/
 !
 no aaa new-model
 clock timezone NST -3 30
@@ -72,7 +72,7 @@ chat-script hspa-R7 "" "AT!SCACT=1,1" TIMEOUT 60 "OK"
 license udi pid C881G+7-A-K9 sn FTX183883XQ
 !
 !
-username admin privilege 15 secret <removed>
+username admin privilege 15 secret 5 $1$iWr1$zG0nswCyI97k7ceUkIG9S0
 !
 !
 !
@@ -82,7 +82,19 @@ controller Cellular 0
 !
 ! 
 !
+crypto isakmp policy 10
+ encr aes 256
+ hash sha256
+ authentication pre-share
+ group 14
+crypto isakmp key <removed> address 203.0.113.6    
 !
+!
+crypto ipsec transform-set NL-TS esp-aes 256 esp-sha256-hmac 
+ mode transport
+!
+crypto ipsec profile NL-GRE-PROTECT
+ set transform-set NL-TS 
 !
 !
 !
@@ -96,10 +108,11 @@ interface Loopback0
 interface Tunnel0
  description NL-HQ-TUNNEL
  ip address 172.16.1.1 255.255.255.252
- ip mtu 1476
- ip tcp adjust-mss 1436
+ ip mtu 1400
+ ip tcp adjust-mss 1360
  tunnel source FastEthernet4
  tunnel destination 203.0.113.6
+ tunnel protection ipsec profile NL-GRE-PROTECT
 !
 interface FastEthernet0
  switchport trunk native vlan 999
@@ -198,7 +211,7 @@ control-plane
 banner motd ^C Authorized access only. Northline Systems. ^C
 !
 line con 0
- password <removed>
+ password 7 111918160405041E00
  logging synchronous
  login local
  no modem enable
@@ -207,7 +220,7 @@ line 3
  script dialer hspa-R7
  no exec
 line vty 0 4
- password <removed>
+ password 7 08314D5D1A0E0A0516
  login local
  transport input ssh
 line vty 5 15
