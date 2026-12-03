@@ -2,9 +2,9 @@
 Building configuration...
 
   
-Current configuration : 3644 bytes
+Current configuration : 3714 bytes
 !
-! Last configuration change at 22:06:30 NST Thu Feb 28 2002 by admin
+! Last configuration change at 20:45:32 NST Thu Feb 28 2002 by admin
 !
 version 15.7
 no service pad
@@ -19,7 +19,7 @@ boot-end-marker
 !
 !
 logging buffered 16384 informational
-enable secret 5 $1$0xyB$aU.paQ/4HEPfUVTuVTc8n/
+enable secret 5 <removed>
 !
 no aaa new-model
 clock timezone NST -3 30
@@ -65,7 +65,7 @@ chat-script hspa-R7 "" "AT!SCACT=1,1" TIMEOUT 60 "OK"
 license udi pid C881G+7-A-K9 sn FTX183883XT
 !
 !
-username admin privilege 15 secret 5 $1$J1b5$/evNRPegXgl3SUUOF5Yp/0
+username admin privilege 15 secret 5 <removed>
 !
 !
 !
@@ -103,6 +103,7 @@ interface Tunnel0
  ip address 172.16.1.2 255.255.255.252
  ip mtu 1400
  ip tcp adjust-mss 1360
+ ip ospf cost 100
  tunnel source FastEthernet4
  tunnel destination 203.0.113.2
  tunnel protection ipsec profile NL-GRE-PROTECT
@@ -161,6 +162,7 @@ interface Vlan100
  description WAN
  ip address 172.16.0.2 255.255.255.252
  ip ospf network point-to-point
+ ip ospf cost 10
 !
 router ospf 1
  router-id 10.255.0.2
@@ -172,6 +174,7 @@ router ospf 1
  network 10.20.99.0 0.0.0.255 area 0
  network 10.255.0.2 0.0.0.0 area 0
  network 172.16.0.0 0.0.0.3 area 0
+ network 172.16.1.0 0.0.0.3 area 0
  default-information originate
 !
 ip forward-protocol nd
@@ -195,7 +198,7 @@ control-plane
 banner motd ^C Authorized access only. Northline Systems. ^C
 !
 line con 0
- password 7 044B0A151C36435C0D
+ password 7 <removed>
  logging synchronous
  login local
  no modem enable
@@ -204,7 +207,7 @@ line 3
  script dialer hspa-R7
  no exec
 line vty 0 4
- password 7 03145A1815182E5E4A
+ password 7 <removed>
  login local
  transport input ssh
 line vty 5 15
