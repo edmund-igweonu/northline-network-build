@@ -1,9 +1,8 @@
 Building configuration...
 
-Current configuration : 1285 bytes
+Current configuration : 1287 bytes
 !
-! Last configuration change at 20:33:02 UTC Sun Nov 29 2026
-! NVRAM config last updated at 01:30:34 UTC Mon Nov 30 2026
+! No configuration change since last restart
 !
 version 12.4
 service timestamps debug datetime msec
@@ -65,8 +64,8 @@ interface Loopback0
 !
 interface FastEthernet0/0
  no ip address
- duplex auto
- speed auto
+ speed 100
+ full-duplex
 !
 interface FastEthernet0/0.901
  encapsulation dot1Q 901
@@ -77,8 +76,8 @@ interface FastEthernet0/0.902
  ip address 203.0.113.5 255.255.255.252
 !
 interface FastEthernet0/1
- no ip address
- shutdown
+ description Acer Timesource 
+ ip address 192.0.2.1 255.255.255.252
  duplex auto
  speed auto
 !
@@ -117,6 +116,7 @@ line aux 0
 line vty 0 4
  login
 !
-ntp master 3
+ntp source FastEthernet0/1
+ntp server 192.0.2.2
 !
 end
