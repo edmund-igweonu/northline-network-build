@@ -1,11 +1,27 @@
+Trying 10.10.99.2...
+Connected to 10.10.99.2.
+Escape character is '^]'.
+ Authorized access only. Northline Systems. 
+
+User Access Verification
+
+Username: admin
+Password: 
+NL-HQ-SW1#ter
+NL-HQ-SW1#terminal l
+NL-HQ-SW1#terminal length 0
+NL-HQ-SW1#sh run
 Building configuration...
 
-Current configuration : 4676 bytes
+Current configuration : 4887 bytes
+!
+! Last configuration change at 10:44:40 NST Sun Dec 6 2026 by admin
+! NVRAM config last updated at 10:44:41 NST Sun Dec 6 2026 by admin
 !
 version 12.1
 no service pad
-service timestamps debug datetime msec localtime show-timezone
-service timestamps log datetime msec localtime show-timezone
+service timestamps debug datetime
+service timestamps log datetime
 service password-encryption
 !
 hostname NL-HQ-SW1
@@ -65,6 +81,9 @@ interface FastEthernet0/3
  switchport access vlan 10
  switchport mode access
  switchport nonegotiate
+ switchport port-security
+ switchport port-security mac-address sticky
+ switchport port-security mac-address sticky 9c69.d392.e20c
  spanning-tree portfast
 !
 interface FastEthernet0/4
@@ -234,7 +253,7 @@ line vty 0 4
 line vty 5 15
  login local
 !
-ntp clock-period 17179931
+ntp clock-period 17179892
 ntp server 10.10.99.1
 !
 end
