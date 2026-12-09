@@ -15,10 +15,10 @@ Result: The static default is removed and the branch uses the OSPF default via H
 - When the ISP comes back and the static default returns, what happens to a branch user's existing session that was being NATed at HQ? Does it carry on, break, or move? (Not tested).
 
 ## What I built:
-- Configured NL-BR-R1 to check ISP reachability using ip sla 1 with icmp-echo destination ISP loopback address 198.51.100.1 sourced from the Fa4 WAN port. 
-- Made BR-R1 static default route to the ISP to rely on the check by configuring ip route 0.0.0.0 0.0.0.0 203.0.113.5 track 1. 
-- Made HQ-R1 NAT branch traffic (10.20.0.0/16) out its own ISP circuit while failing over by adding that subnet to the permitted list in the NAT-INSIDE ACL with Vlan100 added to ip nat inside. 
-- Ensured the probe only tests branch ISP and not through HQ by creating a separate untracked static host route to 198.51.100.1/32 via 203.0.113.5 and longest match beats OSPF default. 
+- Configured NL-BR-R1 to probe ISP reachability using ip sla 1 with icmp-echo destination ISP loopback address 198.51.100.1 sourced from the Fa4 WAN port. 
+- Made BR-R1 static default route to the ISP rely on the probe by configuring ip route 0.0.0.0 0.0.0.0 203.0.113.5 track 1. 
+- Made HQ-R1 NAT branch traffic (10.20.0.0/16) out its own ISP circuit during an outage by adding the subnet to the permitted list in the NAT-INSIDE ACL and Vlan100 added to ip nat inside. 
+- Ensured the probe only tests branch ISP and not through HQ by creating a separate untracked static host route to 198.51.100.1/32 via 203.0.113.5 since longest match beats OSPF default. 
 
 
 ## How I verified it:
@@ -247,7 +247,7 @@ History Statistics:
 - The first failure test failed because of leftover untracked default in the routing table. (I initially thought entering a tracked default route replaced the first one but they both remained).
 
 ## Why it works:
-- An ICMP probe runs every 5 seconds to 198.51.100.1 on BR-R1's Fa4 interface to confirm reachability (timing out at 5000 msecs to ensure the link is actually down). 
+- An ICMP probe runs every 5 seconds to 198.51.100.1 on BR-R1's Fa4 interface to confirm reachability (timing out at 5 secs to ensure the link is actually down). 
 - The probe can fail up to 5 secs after the ISP dies and waits up to 5 more for the timeout.
 - Track 1 watches the reachability of ip sla 1. 
 - Upon probe failure, track 1 goes Down and the tracked default is removed allowing OSPF default (AD 110) to take over. 
