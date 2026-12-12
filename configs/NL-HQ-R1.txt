@@ -2,9 +2,9 @@
 Building configuration...
 
   
-Current configuration : 4055 bytes
+Current configuration : 4115 bytes
 !
-! Last configuration change at 20:41:07 NST Thu Feb 28 2002 by admin
+! Last configuration change at 05:32:49 NST Wed Feb 6 2036 by admin
 !
 version 15.7
 no service pad
@@ -18,7 +18,7 @@ boot-start-marker
 boot-end-marker
 !
 !
-enable secret 5 <removed>
+enable secret <removed>
 !
 no aaa new-model
 clock timezone NST -3 30
@@ -72,7 +72,7 @@ chat-script hspa-R7 "" "AT!SCACT=1,1" TIMEOUT 60 "OK"
 license udi pid C881G+7-A-K9 sn FTX183883XQ
 !
 !
-username admin privilege 15 secret 5 <removed>
+username admin privilege 15 secret <removed>
 !
 !
 !
@@ -87,7 +87,7 @@ crypto isakmp policy 10
  hash sha256
  authentication pre-share
  group 14
-crypto isakmp key <removed> address 203.0.113.6    
+crypto isakmp key psk address 203.0.113.6    
 !
 !
 crypto ipsec transform-set NL-TS esp-aes 256 esp-sha256-hmac 
@@ -174,9 +174,10 @@ interface Vlan99
 interface Vlan100
  description WAN 
  ip address 172.16.0.1 255.255.255.252
+ ip nat inside
+ ip virtual-reassembly in
  ip ospf network point-to-point
  ip ospf cost 10
- shutdown
 !
 router ospf 1
  router-id 10.255.0.1
@@ -206,6 +207,7 @@ ip ssh version 2
 ip access-list standard NAT-INSIDE
  permit 10.10.10.0 0.0.0.255
  permit 10.10.20.0 0.0.0.255
+ permit 10.20.0.0 0.0.255.255
 !
 ipv6 ioam timestamp
 !
@@ -215,7 +217,7 @@ control-plane
 banner motd ^C Authorized access only. Northline Systems. ^C
 !
 line con 0
- password 7 <removed>
+ password <removed>
  logging synchronous
  login local
  no modem enable
@@ -224,7 +226,7 @@ line 3
  script dialer hspa-R7
  no exec
 line vty 0 4
- password 7 <removed>
+ password <removed>
  login local
  transport input ssh
 line vty 5 15
