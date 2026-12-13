@@ -4,12 +4,11 @@ Last updated: December 12, 2026. Next up: Day 23 (NL-123).
 
 ## Repo and workflow
 
-- Repo: github.com/edmund-igweonu/northline-network-build (local clone at ~/northline-network-build on the Acer)
+- Repo: github.com/edmund-igweonu/northline-network-build
 - Layout: notes/day-NN.md for write-ups, configs/*.txt for config captures (NL-HQ-R1, NL-BR-R1, NL-HQ-SW1, NL-ISP), screenshots/ for images linked from notes
-- One feature, one ticket (NL-1XX), one commit per day. Commit message format: `NL-1XX: description`. No GitHub issues, no "Closes" line, no Claude co-author.
-- Configs are pulled over SSH (`ssh admin@<ip> "show running-config" > configs/<name>.txt`) and secrets are masked with sed before committing.
+- One feature, one ticket (NL-1XX), one commit per day. Commit message format: `NL-1XX: description`.
+- Configs are pulled with `show running-config` over SSH, and secrets are masked with sed before committing.
 - Every 7th day is a blind break-fix day, written up as an incident report.
-- The 30-day plan lives in a Claude Doc: https://claude.ai/artifact/LY7RWYNqmi2jZrCcHcF1D2
 
 ## Gear
 
@@ -22,8 +21,6 @@ Last updated: December 12, 2026. Next up: Day 23 (NL-123).
 | NL-ISP | c2691 in GNS3 on the Acer | Simulated ISP, loopback 198.51.100.1 |
 | Acer | Ubuntu laptop | NOC workstation and GNS3 host (enp1s0 plus two USB adapters) |
 | MacBook | | Spare test host only |
-
-Device login username is `admin`.
 
 ## Addressing
 

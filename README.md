@@ -1,86 +1,98 @@
-# Northline Systems build: status through Day 21
+# Northline Systems: a two-site network built and run on real Cisco gear
 
-Last updated: December 12, 2026. Next up: Day 22 (NL-122), syslog.
+A 30-day build of a small enterprise network for a fictional company, Northline Systems, with a head office (HQ) and one branch. It runs on real Cisco and TP-Link hardware, with the ISP simulated in GNS3. Each day is worked as a ticket (NL-1xx) with predictions, verification and a write-up of what went wrong. Every 7th day is a blind break-fix: a fault is planted without me knowing what it is, and I work it as an incident.
 
-## Repo and workflow
+**Status:** Day 22 of 30 done. Next up: management lockdown and port mirroring, then a NOC operations phase where I run and monitor the network instead of building it.
 
-- Repo: github.com/edmund-igweonu/northline-network-build (local clone at ~/northline-network-build on the Acer)
-- Layout: notes/day-NN.md for write-ups, configs/*.txt for config captures (NL-HQ-R1, NL-BR-R1, NL-HQ-SW1, NL-ISP), screenshots/ for images linked from notes
-- One feature, one ticket (NL-1XX), one commit per day. Commit message format: `NL-1XX: description`. No GitHub issues, no "Closes" line, no Claude co-author.
-- Configs are pulled over SSH (`ssh admin@<ip> "show running-config" > configs/<name>.txt`) and secrets are masked with sed before committing.
-- Every 7th day is a blind break-fix day, written up as an incident report.
-- The 30-day plan lives in a Claude Doc: https://claude.ai/artifact/LY7RWYNqmi2jZrCcHcF1D2
+## What this shows
 
-## Gear
+- **Troubleshooting under real conditions:** three blind incidents so far, each written up with impact, detection, root cause and fix ([Day 7](notes/day-07.md), [Day 14](notes/day-14.md), [Day 21](notes/day-21.md))
+- **Change discipline:** one ticket per change, predictions before verification, config captures after every day
+- **WAN design and failover:** OSPF over a private WAN, a GRE/IPsec tunnel between the ISP circuits as the backup path, and IP SLA tracking that moves the branch default route when its ISP path dies
+- **Working within hardware limits:** an IOS 12.1 switch with no SSH and a web-managed TP-Link at the branch, with the limitations written up rather than hidden
+
+## Topology
+
+```
+  HQ                                                         Branch
+
+  NL-HQ-SW1 Fa0/1 ==trunk 10,20,99==  Fa0 NL-HQ-R1 Fa3 --VLAN 100 WAN-- Fa3 NL-BR-R1 Fa0  ==trunk 30,99== port 1 NL-BR-SW1
+                                          Fa4                                Fa4
+                                           |                                  |
+  NL-HQ-SW1 Fa0/21 (VLAN 901) -------------+                                  |
+  NL-HQ-SW1 Fa0/22 (VLAN 902) ------------------------------------------------+
+  NL-HQ-SW1 Fa0/23 ==trunk 901,902== Acer USB adapter -- GNS3 ISP (c2691)
+  NL-HQ-SW1 Fa0/24 (VLAN 99) ------- Acer enp1s0 (NOC mgmt)
+```
+
+## Devices
 
 | Device | Hardware | Role |
-|---|---|---|
-| NL-HQ-R1 | Cisco 881 | HQ router, loopback 10.255.0.1 |
-| NL-BR-R1 | Cisco 881 | Branch router, loopback 10.255.0.2 |
-| NL-HQ-SW1 | Catalyst 2950 (IOS 12.1, no k9) | HQ switch, Telnet only |
-| NL-BR-SW1 | TP-Link SG105E | Branch switch, limited management |
-| NL-ISP | c2691 in GNS3 on the Acer | Simulated ISP, loopback 198.51.100.1 |
-| Acer | Ubuntu laptop | NOC workstation and GNS3 host (enp1s0 plus two USB adapters) |
-| MacBook | | Spare test host only |
-
-Device login username is `admin`.
+|--------|----------|------|
+| NL-HQ-R1 | Cisco 881 | HQ router: inter-VLAN routing, DHCP, OSPF, HQ ISP circuit |
+| NL-HQ-SW1 | Cisco Catalyst 2950 | HQ access switch, also carries both ISP VLANs to the Acer |
+| NL-BR-R1 | Cisco 881 | Branch router: inter-VLAN routing, DHCP, OSPF, branch ISP circuit |
+| NL-BR-SW1 | TP-Link TL-SG105E | Branch access switch (web managed) |
+| ISP | Cisco c2691 (Dynamips in GNS3) | Simulated ISP for both sites |
 
 ## Addressing
 
-- HQ: 10.10.x.x. VLAN 10 users, VLAN 20 servers, VLAN 99 management (HQ-R1 mgmt 10.10.99.1, Acer 10.10.99.10)
-- Branch: 10.20.x.x. VLAN 30 users, VLAN 99 management (BR-R1 10.20.99.1, BR-SW1 10.20.99.2), native VLAN 999 on the branch trunk
-- Private WAN: VLAN 100, 172.16.0.0/30 on Fa3 of both routers (HQ .1, branch .2)
-- ISP circuits: VLAN 901 ISP-HQ 203.0.113.0/30 (HQ-R1 Fa4 is .2) and VLAN 902 ISP-BR 203.0.113.4/30 (BR-R1 Fa4 is .6). Both run through the 2950 (Fa0/21, Fa0/22) and trunk to the Acer on Fa0/23. No SVIs on these VLANs.
-- GRE/IPsec tunnel: 172.16.1.0/30 between the routers' ISP addresses
+| Site | VLAN | Name | Subnet | Gateway |
+|------|------|------|--------|---------|
+| HQ | 10 | USERS | 10.10.10.0/24 | 10.10.10.1 |
+| HQ | 20 | SERVERS | 10.10.20.0/24 | 10.10.20.1 |
+| HQ | 99 | MGMT | 10.10.99.0/24 | 10.10.99.1 (NL-HQ-SW1 is .2) |
+| Branch | 30 | USERS | 10.20.30.0/24 | 10.20.30.1 |
+| Branch | 99 | MGMT | 10.20.99.0/24 | 10.20.99.1 |
+| Both | 999 | PARKING | none | Native VLAN on trunks and unused ports |
 
-## Days completed
+| Link | Subnet | Addresses |
+|------|--------|-----------|
+| HQ to branch WAN (VLAN 100) | 172.16.0.0/30 | NL-HQ-R1 .1, NL-BR-R1 .2 |
+| HQ ISP circuit (VLAN 901) | 203.0.113.0/30 | ISP .1, NL-HQ-R1 .2 |
+| Branch ISP circuit (VLAN 902) | 203.0.113.4/30 | ISP .5, NL-BR-R1 .6 |
+| Loopbacks / OSPF router IDs | /32 | NL-HQ-R1 10.255.0.1, NL-BR-R1 10.255.0.2 |
+| Simulated internet | 198.51.100.1/32 | ISP Loopback0 |
+
+DHCP pools on each router exclude .1 to .20 for gateways and static devices. OSPF runs in area 0 between the two routers over VLAN 100, with the LAN SVIs, loopbacks and Fa4 passive.
+
+## Design notes
+
+- Fate-sharing: the branch's ISP circuit physically runs through NL-HQ-SW1 at HQ, so if that switch fails both sites lose internet at the same time. A real branch would have its own local circuit. I accepted this as a lab compromise to save cables and Acer NICs.
+- Management and the ISP trunk use separate links on the Acer (VLAN 99 on Fa0/24, ISP VLANs on Fa0/23 to the USB adapter), so changes to the ISP trunk can't cut off my management session.
+- The TL-SG105E's management page answers from every port regardless of VLAN membership (Days 8 and 9). It's mitigated with a strong password for now.
+
+## Daily notes
 
 | Day | Ticket | Topic |
-|---|---|---|
-| 1 | NL-101 | Wipe and backup |
-| 2 | NL-102 | Base config |
-| 3 | NL-103 | SSH |
-| 4 | NL-104 | VLANs |
-| 5 | NL-105 | Trunk and inter-VLAN routing |
-| 6 | NL-106 | DHCP (clock near the 2036 rollover broke leases; fixed with clock set in UTC) |
-| 7 | NL-107 | Break-fix |
-| 8 | NL-108 | Branch switch (SG105E) setup, platform limitations written up |
-| 9 | NL-109 | Branch trunk, SVIs for VLANs 30 and 99, USERS DHCP pool |
-| 10 | NL-110 | Private WAN link, loopbacks, static routes |
-| 11 | NL-111 | Replaced statics with OSPF area 0 (passive LAN SVIs, point-to-point WAN) |
-| 12 | NL-112 | ISP circuits through ISP VLANs on the 2950, c2691 ISP node in GNS3 |
-| 13 | NL-113 | Default routes, NAT overload on both routers, conditional OSPF default; fixed HQ-SW1 access-mode ports |
-| 14 | NL-114 | Break-fix: floating static default on BR-R1 lost to the OSPF default, and HQ-R1 NAT didn't cover Vlan100 |
-| 15 | NL-115 | NTP from the ISP (stratum 3), NST/NDT time zones, local log timestamps |
-| 16 | NL-116 | GRE tunnel between the sites (IP MTU 1476, MSS 1436) |
-| 17 | NL-117 | IPsec on the tunnel plus MTU/MSS reduction |
-| 18 | NL-118 | OSPF over the GRE/IPsec tunnel as a backup path |
-| 19 | NL-119 | Port security on the 2950 Fa0/3 |
-| 20 | NL-120 | IP SLA branch failover on BR-R1 (probe to 198.51.100.1 from Fa4, tracked default via 203.0.113.5, untracked /32 host route keeps the probe on Fa4, test target 203.0.113.1) |
-| 21 | NL-121 | Break-fix: stale static route on HQ-R1 to 10.20.99.0/24 via 203.0.113.1 (AD 1) beat the OSPF route, so HQ traffic to branch management went to the ISP |
+|-----|--------|-------|
+| [1](notes/day-01.md) | NL-101 | Wipe gear and create repo |
+| [2](notes/day-02.md) | NL-102 | Base config and passwords on all Cisco devices |
+| [3](notes/day-03.md) | NL-103 | SSH only with local admin |
+| [4](notes/day-04.md) | NL-104 | HQ VLANs and access ports on NL-HQ-SW1 |
+| [5](notes/day-05.md) | NL-105 | Trunk to NL-HQ-R1 and inter-VLAN routing |
+| [6](notes/day-06.md) | NL-106 | DHCP for HQ users and servers |
+| [7](notes/day-07.md) | NL-107 | **Incident:** VLAN 10 DHCP pool exhausted by an unauthorized exclusion |
+| [8](notes/day-08.md) | NL-108 | Branch VLANs and tagged uplink on NL-BR-SW1 |
+| [9](notes/day-09.md) | NL-109 | Branch trunk, SVIs and DHCP on NL-BR-R1 |
+| [10](notes/day-10.md) | NL-110 | Private WAN link and static routes |
+| [11](notes/day-11.md) | NL-111 | Replace static routes with OSPF area 0 |
+| [12](notes/day-12.md) | NL-112 | ISP circuits in GNS3 via VLANs 901 and 902 |
+| [13](notes/day-13.md) | NL-113 | Default routes, NAT overload and a conditional OSPF default |
+| [14](notes/day-14.md) | NL-114 | **Incident:** floating static default lost to the OSPF default, and a NAT gap on HQ-R1 |
+| [15](notes/day-15.md) | NL-115 | NTP from the ISP, time zones and log timestamps |
+| [16](notes/day-16.md) | NL-116 | GRE tunnel between the sites (IP MTU and TCP MSS tuning) |
+| [17](notes/day-17.md) | NL-117 | IPsec on the GRE tunnel |
+| [18](notes/day-18.md) | NL-118 | OSPF over the tunnel as a backup path |
+| [19](notes/day-19.md) | NL-119 | Port security on NL-HQ-SW1 |
+| [20](notes/day-20.md) | NL-120 | IP SLA branch failover on NL-BR-R1 |
+| [21](notes/day-21.md) | NL-121 | **Incident:** stale static route sent HQ traffic for branch management to the ISP |
+| [22](notes/day-22.md) | NL-122 | Central syslog to the NOC workstation |
 
-## Coming up
+## Configs
 
-- Day 22 (NL-122): Syslog
-- Day 24: Management lockdown (TACACS+, SSH ACL)
-- Day 26: Port mirroring (may need a second USB Ethernet adapter on the Acer)
-- After Day 30: NOC operations phase, running and monitoring the network instead of building it
+Running configs are in [configs/](configs/), with passwords and secrets removed. NL-BR-SW1.cfg is the TP-Link binary backup and can only be read by restoring it to the switch. Its VLAN and PVID tables are written out in the [Day 8 notes](notes/day-08.md).
 
-## Open items and known issues
+## Earlier work
 
-- Proper NTP fix: the ISP node should sync from the Acer instead of acting as its own master clock
-- Day 15 follow-ups: BR-R1 reload test with sync timing, plus log lines from NL-HQ-R1 and NL-HQ-SW1
-- LibreNMS finding: the Acer (10.10.99.10) leaks traffic to old lab addresses through HQ-R1's default route without NAT. Candidate for a later ticket.
-- CDP duplex mismatch on HQ-SW1 Fa0/23 toward the ISP (ISP Fa0/0 at half duplex)
-- The SG105E's management plane isn't isolated by VLAN (it leased an address in VLAN 30 on Day 9)
-- Fate-sharing compromise: the branch's internet path runs through the HQ switch, because of the ISP VLAN design
-- The Day 14 entry in the plan doc still describes an OSPF fault and needs updating
-- All lab gear moves to Calgary in January 2027
-- Day 19 follow-ups: HQ-SW1 time zone, log timestamps and NTP client (with the NTP fix); retest the violation counter; reload test for sticky MAC; park unused HQ-SW1 ports in a parking VLAN and decide the port security rollout policy
-- Clock: HQ-R1 DHCP lease expiry showed Mar 01 2002, possibly because the ISP node rebooted to the Dynamips default date (unconfirmed)
-- Day 20 follow-ups: tune failover timing, test from a real VLAN 30 host, TCP session test for NAT behaviour on recovery
-- IOS 15.7 on the 881 keeps a tracked and an untracked default as two separate routes; check running config for duplicate statics
-- HQ-R1 Vlan100 has been found admin down twice (Day 20 and Day 21), cause unknown
-- Day 21: HQ-R1 Vlan100 was missing ip nat inside and the NAT ACL did not list 10.20.0.0/16. Unconfirmed whether this was already the case before Day 21. Compare against the last config capture
-- Day 21: 10.20.99.2 is not actually configured on the SG105E. Find the switch's real management address and record it, then correct the addressing section
-- Origin of the Day 21 static route is unknown. Consider a shift-start check of static routes and interface state, and a diff against the last saved config
+This build replaces my [hybrid-physical-virtual-lab](https://github.com/edmund-igweonu/hybrid-physical-virtual-lab), about two dozen topic labs on the same hardware, including an MPLS carrier and a NOC monitoring stack.
