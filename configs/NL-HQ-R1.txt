@@ -2,9 +2,10 @@
 Building configuration...
 
   
-Current configuration : 4115 bytes
+Current configuration : 4410 bytes
 !
-! Last configuration change at 05:32:49 NST Wed Feb 6 2036 by admin
+! Last configuration change at 19:54:34 NST Sat Dec 12 2026 by admin
+! NVRAM config last updated at 20:07:56 NST Sat Dec 12 2026 by admin
 !
 version 15.7
 no service pad
@@ -18,6 +19,7 @@ boot-start-marker
 boot-end-marker
 !
 !
+logging buffered 51200 informational
 enable secret <removed>
 !
 no aaa new-model
@@ -64,6 +66,8 @@ ip dhcp pool SERVERS
 no ip domain lookup
 ip domain name northline.local
 ip cef
+login on-failure log
+login on-success log
 no ipv6 cef
 !
 !
@@ -72,6 +76,11 @@ chat-script hspa-R7 "" "AT!SCACT=1,1" TIMEOUT 60 "OK"
 license udi pid C881G+7-A-K9 sn FTX183883XQ
 !
 !
+archive
+ log config
+  logging enable
+  notify syslog contenttype plaintext
+  hidekeys
 username admin privilege 15 secret <removed>
 !
 !
@@ -209,6 +218,8 @@ ip access-list standard NAT-INSIDE
  permit 10.10.20.0 0.0.0.255
  permit 10.20.0.0 0.0.255.255
 !
+logging source-interface Loopback0
+logging host 10.10.99.10
 ipv6 ioam timestamp
 !
 !

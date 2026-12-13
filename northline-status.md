@@ -1,6 +1,6 @@
-# Northline Systems build: status through Day 21
+# Northline Systems build: status through Day 22
 
-Last updated: December 12, 2026. Next up: Day 22 (NL-122), syslog.
+Last updated: December 12, 2026. Next up: Day 23 (NL-123).
 
 ## Repo and workflow
 
@@ -58,17 +58,17 @@ Device login username is `admin`.
 | 19 | NL-119 | Port security on the 2950 Fa0/3 |
 | 20 | NL-120 | IP SLA branch failover on BR-R1 (probe to 198.51.100.1 from Fa4, tracked default via 203.0.113.5, untracked /32 host route keeps the probe on Fa4, test target 203.0.113.1) |
 | 21 | NL-121 | Break-fix: stale static route on HQ-R1 to 10.20.99.0/24 via 203.0.113.1 (AD 1) beat the OSPF route, so HQ traffic to branch management went to the ISP |
+| 22 | NL-122 | Central syslog: rsyslog on the Acer (UDP 514, per-sender files in /var/log/northline/), both routers log to 10.10.99.10 from Loopback0 at informational, 51200-byte local buffer, config change logging (archive log config, hidekeys), SSH login success/failure logging |
 
 ## Coming up
 
-- Day 22 (NL-122): Syslog
 - Day 24: Management lockdown (TACACS+, SSH ACL)
 - Day 26: Port mirroring (may need a second USB Ethernet adapter on the Acer)
 - After Day 30: NOC operations phase, running and monitoring the network instead of building it
 
 ## Open items and known issues
 
-- Proper NTP fix: the ISP node should sync from the Acer instead of acting as its own master clock
+- NTP fix done (Dec 12): the ISP node now syncs from the Acer instead of acting as its own master clock
 - Day 15 follow-ups: BR-R1 reload test with sync timing, plus log lines from NL-HQ-R1 and NL-HQ-SW1
 - LibreNMS finding: the Acer (10.10.99.10) leaks traffic to old lab addresses through HQ-R1's default route without NAT. Candidate for a later ticket.
 - CDP duplex mismatch on HQ-SW1 Fa0/23 toward the ISP (ISP Fa0/0 at half duplex)
@@ -77,10 +77,12 @@ Device login username is `admin`.
 - The Day 14 entry in the plan doc still describes an OSPF fault and needs updating
 - All lab gear moves to Calgary in January 2027
 - Day 19 follow-ups: HQ-SW1 time zone, log timestamps and NTP client (with the NTP fix); retest the violation counter; reload test for sticky MAC; park unused HQ-SW1 ports in a parking VLAN and decide the port security rollout policy
-- Clock: HQ-R1 DHCP lease expiry showed Mar 01 2002, possibly because the ISP node rebooted to the Dynamips default date (unconfirmed)
+- Clock: HQ-R1 DHCP lease expiry showed Mar 01 2002 on Dec 6. Both routers showed correct NST time on Day 22 after the NTP fix
 - Day 20 follow-ups: tune failover timing, test from a real VLAN 30 host, TCP session test for NAT behaviour on recovery
 - IOS 15.7 on the 881 keeps a tracked and an untracked default as two separate routes; check running config for duplicate statics
 - HQ-R1 Vlan100 has been found admin down twice (Day 20 and Day 21), cause unknown
 - Day 21: HQ-R1 Vlan100 was missing ip nat inside and the NAT ACL did not list 10.20.0.0/16. Unconfirmed whether this was already the case before Day 21. Compare against the last config capture
 - Day 21: 10.20.99.2 is not actually configured on the SG105E. Find the switch's real management address and record it, then correct the addressing section
 - Origin of the Day 21 static route is unknown. Consider a shift-start check of static routes and interface state, and a diff against the last saved config
+- Day 22 follow-ups: add NL-HQ-SW1 as a syslog sender (confirm its management address first); log rotation for /var/log/northline; routers run about 1 s behind the Acer despite NTP; Acer had a stale /etc/rsyslog.d/10-remote.conf (moved to /root/10-remote.conf.bak)
+- Acer: a Docker container (172.18.0.2) pings 8.8.8.8 several times a second, and the Acer pings 10.20.50.1 and 10.10.30.1 (not Northline subnets). Probably old LibreNMS polling; ties in with the LibreNMS leak item above
