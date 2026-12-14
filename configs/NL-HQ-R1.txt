@@ -2,10 +2,10 @@
 Building configuration...
 
   
-Current configuration : 4410 bytes
+Current configuration : 4621 bytes
 !
-! Last configuration change at 19:54:34 NST Sat Dec 12 2026 by admin
-! NVRAM config last updated at 20:07:56 NST Sat Dec 12 2026 by admin
+! Last configuration change at 11:14:16 NST Mon Dec 14 2026 by admin
+! NVRAM config last updated at 13:43:19 NST Mon Dec 14 2026 by admin
 !
 version 15.7
 no service pad
@@ -217,11 +217,17 @@ ip access-list standard NAT-INSIDE
  permit 10.10.10.0 0.0.0.255
  permit 10.10.20.0 0.0.0.255
  permit 10.20.0.0 0.0.255.255
+ip access-list standard SNMP-ACER
+ permit 10.10.99.10
+ deny   any
 !
 logging source-interface Loopback0
 logging host 10.10.99.10
 ipv6 ioam timestamp
 !
+snmp-server group HQ v3 priv read NL-SNMP access SNMP-ACER
+snmp-server view NL-SNMP system included
+snmp-server view NL-SNMP interfaces included
 !
 control-plane
 !

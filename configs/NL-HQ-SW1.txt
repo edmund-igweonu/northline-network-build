@@ -7,16 +7,15 @@ User Access Verification
 
 Username: admin
 Password: 
-NL-HQ-SW1#ter
-NL-HQ-SW1#terminal l
+NL-HQ-SW1#term
+NL-HQ-SW1#terminal len
 NL-HQ-SW1#terminal length 0
 NL-HQ-SW1#sh run
 Building configuration...
 
-Current configuration : 4887 bytes
+Current configuration : 5019 bytes
 !
-! Last configuration change at 10:44:40 NST Sun Dec 6 2026 by admin
-! NVRAM config last updated at 10:44:41 NST Sun Dec 6 2026 by admin
+! NVRAM config last updated at 13:43:35 NST Mon Dec 14 2026 by admin
 !
 version 12.1
 no service pad
@@ -242,6 +241,11 @@ interface Vlan99
 !
 ip default-gateway 10.10.99.1
 no ip http server
+access-list 1 permit 10.10.99.10
+access-list 1 deny   any
+snmp-server group NOC-SW v3 auth read NL-SNMP access 1
+snmp-server view NL-SNMP system included
+snmp-server view NL-SNMP interfaces included
 banner motd ^C Authorized access only. Northline Systems. ^C
 !
 line con 0
@@ -253,7 +257,7 @@ line vty 0 4
 line vty 5 15
  login local
 !
-ntp clock-period 17179892
+ntp clock-period 17180043
 ntp server 10.10.99.1
 !
 end

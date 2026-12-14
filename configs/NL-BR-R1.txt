@@ -2,10 +2,10 @@
 Building configuration...
 
   
-Current configuration : 4184 bytes
+Current configuration : 4398 bytes
 !
-! Last configuration change at 21:13:15 NST Sat Dec 12 2026 by admin
-! NVRAM config last updated at 21:30:17 NST Sat Dec 12 2026 by admin
+! Last configuration change at 05:14:45 NST Wed Feb 6 2036 by admin
+! NVRAM config last updated at 13:43:30 NST Mon Dec 14 2026 by admin
 !
 version 15.7
 no service pad
@@ -200,6 +200,9 @@ ip ssh version 2
 !
 ip access-list standard NAT-INSIDE
  permit 10.20.30.0 0.0.0.255
+ip access-list standard SNMP-ACER
+ permit 10.10.99.10
+ deny   any
 !
 ip sla 1
  icmp-echo 198.51.100.1 source-interface FastEthernet4
@@ -209,6 +212,9 @@ logging source-interface Loopback0
 logging host 10.10.99.10
 ipv6 ioam timestamp
 !
+snmp-server group BRANCH v3 priv read NL-SNMP access SNMP-ACER
+snmp-server view NL-SNMP system included
+snmp-server view NL-SNMP interfaces included
 !
 control-plane
 !
