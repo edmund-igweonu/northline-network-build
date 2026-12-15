@@ -13,9 +13,9 @@ NL-HQ-SW1#terminal length 0
 NL-HQ-SW1#sh run
 Building configuration...
 
-Current configuration : 5019 bytes
+Current configuration : 5190 bytes
 !
-! NVRAM config last updated at 13:43:35 NST Mon Dec 14 2026 by admin
+! NVRAM config last updated at 11:44:17 NST Tue Dec 15 2026 by admin
 !
 version 12.1
 no service pad
@@ -241,6 +241,10 @@ interface Vlan99
 !
 ip default-gateway 10.10.99.1
 no ip http server
+!
+ip access-list standard NOC-MGMT
+ permit 10.10.99.10
+ deny   any log
 access-list 1 permit 10.10.99.10
 access-list 1 deny   any
 snmp-server group NOC-SW v3 auth read NL-SNMP access 1
@@ -253,13 +257,20 @@ line con 0
  logging synchronous
  login local
 line vty 0 4
+ access-class NOC-MGMT in
  login local
+ transport input telnet
 line vty 5 15
+ access-class NOC-MGMT in
  login local
+ transport input telnet
 !
-ntp clock-period 17180043
+ntp clock-period 17180059
 ntp server 10.10.99.1
 !
 end
 
-NL-HQ-SW1#exit
+NL-HQ-SW1#end
+Translating "end"
+% Unknown command or computer name, or unable to find computer address
+NL-HQ-SW1#se  exit

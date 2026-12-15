@@ -2,10 +2,10 @@
 Building configuration...
 
   
-Current configuration : 4398 bytes
+Current configuration : 4527 bytes
 !
-! Last configuration change at 05:14:45 NST Wed Feb 6 2036 by admin
-! NVRAM config last updated at 13:43:30 NST Mon Dec 14 2026 by admin
+! Last configuration change at 11:37:41 NST Tue Dec 15 2026 by admin
+! NVRAM config last updated at 11:43:20 NST Tue Dec 15 2026 by admin
 !
 version 15.7
 no service pad
@@ -200,6 +200,9 @@ ip ssh version 2
 !
 ip access-list standard NAT-INSIDE
  permit 10.20.30.0 0.0.0.255
+ip access-list standard NOC-MGMT
+ permit 10.10.99.10
+ deny   any log Denied
 ip access-list standard SNMP-ACER
  permit 10.10.99.10
  deny   any
@@ -230,10 +233,12 @@ line 3
  script dialer hspa-R7
  no exec
 line vty 0 4
+ access-class NOC-MGMT in
  password <removed>
  login local
  transport input ssh
 line vty 5 15
+ access-class NOC-MGMT in
  login local
  transport input ssh
 !
