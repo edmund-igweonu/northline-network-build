@@ -1,10 +1,4 @@
- Authorized access only. Northline Systems. 
-Building configuration...
-
-  
-Current configuration : 4679 bytes
 !
-! Last configuration change at 03:36:29 NST Wed Feb 6 2036 by admin
 !
 version 15.7
 no service pad
@@ -19,7 +13,7 @@ boot-end-marker
 !
 !
 logging buffered 51200 informational
-enable secret <removed>
+enable secret 5 <removed>
 !
 no aaa new-model
 clock timezone NST -3 30
@@ -49,14 +43,14 @@ ip dhcp excluded-address 10.10.20.1 10.10.20.20
 !
 ip dhcp pool USERS
  network 10.10.10.0 255.255.255.0
- default-router 10.10.10.1 
+ default-router 10.10.10.1
  domain-name northline.local
- dns-server 1.1.1.1 
+ dns-server 1.1.1.1
 !
 ip dhcp pool SERVERS
  network 10.10.20.0 255.255.255.0
- default-router 10.10.20.1 
- dns-server 1.1.1.1 
+ default-router 10.10.20.1
+ dns-server 1.1.1.1
  domain-name northline.local
  lease 7
 !
@@ -80,7 +74,7 @@ archive
   logging enable
   notify syslog contenttype plaintext
   hidekeys
-username admin privilege 15 secret <removed>
+username admin privilege 15 secret 5 <removed>
 !
 !
 !
@@ -88,21 +82,21 @@ username admin privilege 15 secret <removed>
 !
 controller Cellular 0
 !
-! 
+!
 !
 crypto isakmp policy 10
  encr aes 256
  hash sha256
  authentication pre-share
  group 14
-crypto isakmp key psk address 203.0.113.6    
+crypto isakmp key <removed> address 203.0.113.6
 !
 !
-crypto ipsec transform-set NL-TS esp-aes 256 esp-sha256-hmac 
+crypto ipsec transform-set NL-TS esp-aes 256 esp-sha256-hmac
  mode transport
 !
 crypto ipsec profile NL-GRE-PROTECT
- set transform-set NL-TS 
+ set transform-set NL-TS
 !
 !
 !
@@ -180,7 +174,7 @@ interface Vlan99
  ip address 10.10.99.1 255.255.255.0
 !
 interface Vlan100
- description WAN 
+ description WAN
  ip address 172.16.0.1 255.255.255.252
  ip nat inside
  ip virtual-reassembly in
@@ -236,7 +230,7 @@ control-plane
 banner motd ^C Authorized access only. Northline Systems. ^C
 !
 line con 0
- password <removed>
+ password 7 <removed>
  logging synchronous
  login local
  no modem enable
@@ -246,7 +240,7 @@ line 3
  no exec
 line vty 0 4
  access-class NOC-MGMT in
- password <removed>
+ password 7 <removed>
  login local
  transport input ssh
 line vty 5 15

@@ -1,21 +1,4 @@
-Trying 10.10.99.2...
-Connected to 10.10.99.2.
-Escape character is '^]'.
- Authorized access only. Northline Systems. 
-
-User Access Verification
-
-Username: admin
-Password: 
-NL-HQ-SW1#term
-NL-HQ-SW1#terminal len
-NL-HQ-SW1#terminal length 0
-NL-HQ-SW1#sh run
-Building configuration...
-
-Current configuration : 5190 bytes
 !
-! NVRAM config last updated at 11:44:17 NST Tue Dec 15 2026 by admin
 !
 version 12.1
 no service pad
@@ -25,9 +8,9 @@ service password-encryption
 !
 hostname NL-HQ-SW1
 !
-enable secret <removed>
+enable secret 5 <removed>
 !
-username admin privilege 15 secret <removed>
+username admin privilege 15 secret 5 <removed>
 clock timezone NST -3 30
 clock summer-time NDT recurring
 ip subnet-zero
@@ -177,28 +160,28 @@ interface FastEthernet0/16
  spanning-tree portfast
 !
 interface FastEthernet0/17
- description Unused ports 
+ description Unused ports
  switchport access vlan 999
  switchport mode access
  switchport nonegotiate
  shutdown
 !
 interface FastEthernet0/18
- description Unused ports 
+ description Unused ports
  switchport access vlan 999
  switchport mode access
  switchport nonegotiate
  shutdown
 !
 interface FastEthernet0/19
- description Unused ports 
+ description Unused ports
  switchport access vlan 999
  switchport mode access
  switchport nonegotiate
  shutdown
 !
 interface FastEthernet0/20
- description Unused ports 
+ description Unused ports
  switchport access vlan 999
  switchport mode access
  switchport nonegotiate
@@ -224,7 +207,7 @@ interface FastEthernet0/23
  switchport nonegotiate
 !
 interface FastEthernet0/24
- description NOC Mgmt 
+ description NOC Mgmt
  switchport access vlan 99
  switchport mode access
  switchport nonegotiate
@@ -253,7 +236,7 @@ snmp-server view NL-SNMP interfaces included
 banner motd ^C Authorized access only. Northline Systems. ^C
 !
 line con 0
- password <removed>
+ password 7 <removed>
  logging synchronous
  login local
 line vty 0 4
@@ -265,12 +248,6 @@ line vty 5 15
  login local
  transport input telnet
 !
-ntp clock-period 17180059
 ntp server 10.10.99.1
 !
 end
-
-NL-HQ-SW1#end
-Translating "end"
-% Unknown command or computer name, or unable to find computer address
-NL-HQ-SW1#se  exit
