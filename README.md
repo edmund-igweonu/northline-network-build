@@ -2,13 +2,15 @@
 
 A 30-day build of a small enterprise network for a fictional company, Northline Systems, with a head office (HQ) and one branch. It runs on real Cisco and TP-Link hardware, with the ISP simulated in GNS3. Each day is worked as a ticket (NL-1xx) with predictions, verification and a write-up of what went wrong. Every 7th day is a blind break-fix: a fault is planted without me knowing what it is, and I work it as an incident.
 
-**Status:** Day 22 of 30 done. Next up: management lockdown and port mirroring, then a NOC operations phase where I run and monitor the network instead of building it.
+**Status:** Day 25 of 30 done. Next up: port mirroring, a fourth blind break-fix on Day 28, then a NOC operations phase where I run and monitor the network instead of building it.
 
 ## What this shows
 
 - **Troubleshooting under real conditions:** three blind incidents so far, each written up with impact, detection, root cause and fix ([Day 7](notes/day-07.md), [Day 14](notes/day-14.md), [Day 21](notes/day-21.md))
 - **Change discipline:** one ticket per change, predictions before verification, config captures after every day
 - **WAN design and failover:** OSPF over a private WAN, a GRE/IPsec tunnel between the ISP circuits as the backup path, and IP SLA tracking that moves the branch default route when its ISP path dies
+- **Monitoring and management:** central syslog, SNMPv3 polling, and vty access locked to the NOC workstation with refusals logged ([Days 22 to 24](notes/day-22.md))
+- **Automation:** a Python/Netmiko script that pulls running configs from all three Cisco devices, masks secrets and fails loudly per device ([Day 25](notes/day-25.md))
 - **Working within hardware limits:** an IOS 12.1 switch with no SSH and a web-managed TP-Link at the branch, with the limitations written up rather than hidden
 
 ## Topology
@@ -88,10 +90,13 @@ DHCP pools on each router exclude .1 to .20 for gateways and static devices. OSP
 | [20](notes/day-20.md) | NL-120 | IP SLA branch failover on NL-BR-R1 |
 | [21](notes/day-21.md) | NL-121 | **Incident:** stale static route sent HQ traffic for branch management to the ISP |
 | [22](notes/day-22.md) | NL-122 | Central syslog to the NOC workstation |
+| [23](notes/day-23.md) | NL-123 | SNMPv3 read-only polling from the NOC workstation |
+| [24](notes/day-24.md) | NL-124 | Management lockdown: vty access limited to the NOC workstation |
+| [25](notes/day-25.md) | NL-125 | Config backup script (Python and Netmiko) |
 
 ## Configs
 
-Running configs are in [configs/](configs/), with passwords and secrets removed. NL-BR-SW1.cfg is the TP-Link binary backup and can only be read by restoring it to the switch. Its VLAN and PVID tables are written out in the [Day 8 notes](notes/day-08.md).
+Running configs are in [configs/](configs/), with passwords and secrets removed. Since Day 25 they are pulled by [scripts/backup_configs.py](scripts/backup_configs.py) using the device list in [scripts/inventory.csv](scripts/inventory.csv); the ISP node is still captured by hand. NL-BR-SW1.cfg is the TP-Link binary backup and can only be read by restoring it to the switch. Its VLAN and PVID tables are written out in the [Day 8 notes](notes/day-08.md).
 
 ## Earlier work
 
