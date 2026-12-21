@@ -52,7 +52,7 @@ interface FastEthernet0/1
  switchport nonegotiate
 !
 interface FastEthernet0/2
- description Users
+ description SPAN to Acer capture
  switchport access vlan 10
  switchport mode access
  switchport nonegotiate
@@ -250,4 +250,7 @@ line vty 5 15
 !
 ntp server 10.10.99.1
 !
+!
+monitor session 1 source interface Fa0/1
+monitor session 1 destination interface Fa0/2
 end

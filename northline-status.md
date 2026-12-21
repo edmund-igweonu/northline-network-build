@@ -1,14 +1,15 @@
-# Northline Systems build: status through Day 25
+# Northline Systems build: status through Day 26
 
-Last updated: December 19, 2026. Next up: Day 26 (NL-126).
+Last updated: December 21, 2026. Next up: Day 27 (NL-127).
 
 ## Repo and workflow
 
 - Repo: github.com/edmund-igweonu/northline-network-build (local clone at ~/northline-network-build on the Acer)
 - Layout: notes/day-NN.md for write-ups, configs/*.txt for config captures (NL-HQ-R1, NL-BR-R1, NL-HQ-SW1, NL-ISP), screenshots/ for images linked from notes
-- One feature, one ticket (NL-1XX), one commit per day. Commit message format: `NL-1XX: description`.
+- One feature, one ticket (NL-1XX), one commit per day. Commit message format: `NL-1XX: description`. No GitHub issues, no "Closes" line, no Claude co-author.
 - Since Day 25, configs are pulled with `python3 scripts/backup_configs.py` from the repo root inside the venv (`source ~/venvs/northline/bin/activate`); it masks secrets itself. NL-ISP is not in the inventory and is still captured by hand.
 - Every 7th day is a blind break-fix day, written up as an incident report.
+- The 30-day plan lives in a Claude Doc: https://claude.ai/artifact/LY7RWYNqmi2jZrCcHcF1D2
 
 ## Gear
 
@@ -22,10 +23,12 @@ Last updated: December 19, 2026. Next up: Day 26 (NL-126).
 | Acer | Ubuntu laptop | NOC workstation and GNS3 host (enp1s0 plus two USB adapters) |
 | MacBook | | Spare test host only |
 
+Device login username is `admin`.
+
 ## Addressing
 
-- HQ: 10.10.x.x. VLAN 10 users, VLAN 20 servers, VLAN 99 management (HQ-R1 mgmt 10.10.99.1, HQ-SW1 mgmt 10.10.99.2, Acer 10.10.99.10)
-- Branch: 10.20.x.x. VLAN 30 users, VLAN 99 management (BR-R1 10.20.99.1, BR-SW1 10.20.99.2), native VLAN 999 on the branch trunk
+- HQ: 10.10.x.x. VLAN 10 users, VLAN 20 servers, VLAN 99 management (HQ-R1 mgmt 10.10.99.1, HQ-SW1 mgmt 10.10.99.2 confirmed by Eddy Dec 14, Acer 10.10.99.10)
+- Branch: 10.20.x.x. VLAN 30 users, VLAN 99 management (BR-R1 10.20.99.1, BR-SW1 10.20.99.2 static, DHCP off, gateway 10.20.99.1, MAC 18:69:45:42:20:75, set and verified Dec 21), native VLAN 999 on the branch trunk
 - Private WAN: VLAN 100, 172.16.0.0/30 on Fa3 of both routers (HQ .1, branch .2)
 - ISP circuits: VLAN 901 ISP-HQ 203.0.113.0/30 (HQ-R1 Fa4 is .2) and VLAN 902 ISP-BR 203.0.113.4/30 (BR-R1 Fa4 is .6). Both run through the 2950 (Fa0/21, Fa0/22) and trunk to the Acer on Fa0/23. No SVIs on these VLANs.
 - GRE/IPsec tunnel: 172.16.1.0/30 between the routers' ISP addresses
@@ -59,10 +62,10 @@ Last updated: December 19, 2026. Next up: Day 26 (NL-126).
 | 23 | NL-123 | SNMPv3 read-only polling from the Acer: view NL-SNMP (system, interfaces), group, user noc-poller (SHA); routers authPriv with AES128 and ACL SNMP-ACER, HQ-SW1 authNoPriv only (no priv on the non-k9 12.1 image, numbered ACL 1 only) |
 | 24 | NL-124 | Management lockdown: standard ACL NOC-MGMT (permit Acer 10.10.99.10, deny any log) as access-class in on vty 0-15 on HQ-R1, BR-R1 (SSH) and HQ-SW1 (Telnet; the 2950 accepted a named standard list here). Refusals counted on all three and logged to the Acer from the routers (IPACCESSLOGNP); failed login tested with a wrong password from the Acer. TACACS+ deferred |
 | 25 | NL-125 | Config backup script: Python/Netmiko on the Acer (scripts/backup_configs.py, scripts/inventory.csv, requirements.txt). Pulls running config from HQ-R1, BR-R1 (SSH) and HQ-SW1 (Telnet) into configs/, masks secrets, drops volatile lines, per-device failure handling, exit 1 on any failure, never commits. Paramiko pinned below 5 because the 881s only offer SHA1 key exchange. Run inside the venv (source ~/venvs/northline/bin/activate) |
+| 26 | NL-126 | Port mirroring: local SPAN session 1 on HQ-SW1, source Fa0/1 (HQ-R1 LAN trunk, both directions), destination Fa0/2 (description SPAN to Acer capture) to Acer USB adapter enx9c69d392e20c (unmanaged, no IP, IPv6 off). tcpdump capture showed ICMP, SNMPv3 and SSH; copies arrive untagged (encapsulation native), ingress disabled. Session survived a switch reload |
 
 ## Coming up
 
-- Day 26: Port mirroring (may need a second USB Ethernet adapter on the Acer)
 - After Day 30: NOC operations phase, running and monitoring the network instead of building it
 
 ## Open items and known issues
@@ -81,10 +84,11 @@ Last updated: December 19, 2026. Next up: Day 26 (NL-126).
 - IOS 15.7 on the 881 keeps a tracked and an untracked default as two separate routes; check running config for duplicate statics
 - HQ-R1 Vlan100 has been found admin down twice (Day 20 and Day 21), cause unknown
 - Day 21: HQ-R1 Vlan100 was missing ip nat inside and the NAT ACL did not list 10.20.0.0/16. Unconfirmed whether this was already the case before Day 21. Compare against the last config capture
-- Day 21: 10.20.99.2 is not actually configured on the SG105E. Find the switch's real management address and record it, then correct the addressing section
+- SG105E management fixed Dec 21: its address had been lost (not 192.168.0.1, nothing in VLAN 30 or 99, no DHCP binding on BR-R1), so it was factory reset, the Day 8 VLANs rebuilt, and 10.20.99.2/24 set statically with DHCP off. Pings from BR-R1 and the Acer (TTL 62, routed through HQ) succeed. Management still answers in every VLAN (Easy Smart limitation). VLAN 1 emptied of all ports the same day (no untagged leak up the trunk); switch still reachable at 10.20.99.2. Easy Smart has no SSH, SNMP or syslog, so it is ping-monitored and backed up by hand only
 - Origin of the Day 21 static route is unknown. Consider a shift-start check of static routes and interface state, and a diff against the last saved config
 - Day 22 follow-ups: add NL-HQ-SW1 as a syslog sender (confirm its management address first); log rotation for /var/log/northline; routers run about 1 s behind the Acer despite NTP; Acer had a stale /etc/rsyslog.d/10-remote.conf (moved to /root/10-remote.conf.bak)
 - Acer: a Docker container (172.18.0.2) pings 8.8.8.8 several times a second, and the Acer pings 10.20.50.1 and 10.10.30.1 (not Northline subnets). Probably old LibreNMS polling; ties in with the LibreNMS leak item above
-- Day 23 follow-ups: Fa3 vs Vlan100 input counter gap on BR-R1 (about 8,600 octets unexplained, one ifOutOctets reading did not fit); Vlan99 +12,840 during the ping test unexplained; HQ-SW1 SNMP refusal test not done; SG105E real management address still unfound
+- Day 23 follow-ups: Fa3 vs Vlan100 input counter gap on BR-R1 (about 8,600 octets unexplained, one ifOutOctets reading did not fit); Vlan99 +12,840 during the ping test unexplained; HQ-SW1 SNMP refusal test not done; SNMP passwords from snmpget commands remain in Acer shell history; SG105E address resolved Dec 21
 - Day 24 follow-ups: both routers boot with a Feb 6 2036 date and log with it for 20+ minutes until NTP syncs (the Acer's receive timestamp is the reliable one); measure sync time after power-on. The 881s offer only SHA1 key exchange, which current macOS OpenSSH rejects by default; check for stronger SSH algorithms. Remove the unused type 7 line password on vty 0 4 of both routers (login local ignores it). TACACS+ against tac_plus on the Acer (stretch) not done. HQ-SW1 refusals show only in its counter until it becomes a syslog sender
 - Day 25 follow-ups: repeat the HQ-SW1 failure test with sha256sum before and after; unexplained rewrite of all three config files at 11:07 on Dec 19 (no device change, nothing in shell history); running vs startup drift check (stretch); scheduled backups; Paramiko <5 pin is security debt tied to the 881s' SHA1-only SSH (IOS 15.x has no SHA2 key exchange; real fix is newer hardware)
+- Day 26 follow-ups: NAT before/after capture by mirroring HQ-R1's ISP port (stretch, not done); real VLAN 10 host test needs another USB adapter (MacBook's adapter is now the Acer capture adapter); the capture proves the Acer still pings and SNMP-polls 10.20.50.1 and 10.10.30.1 (likely old LibreNMS); net-snmp on the Acer has no MIB names loaded (use numeric OIDs); BR-R1 advertises TCP MSS 536 to the Acer (non-connected destination) vs 1460 from HQ-R1
