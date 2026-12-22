@@ -13,7 +13,7 @@ boot-end-marker
 !
 !
 logging buffered 51200 informational
-enable secret 5 <removed>
+enable secret <removed>
 !
 no aaa new-model
 clock timezone NST -3 30
@@ -74,7 +74,7 @@ archive
   logging enable
   notify syslog contenttype plaintext
   hidekeys
-username admin privilege 15 secret 5 <removed>
+username admin privilege 15 secret <removed>
 !
 !
 !
@@ -106,6 +106,10 @@ crypto ipsec profile NL-GRE-PROTECT
 !
 interface Loopback0
  ip address 10.255.0.1 255.255.255.255
+!
+interface Loopback1
+ description NL public block (NL-127)
+ ip address 203.0.113.129 255.255.255.128
 !
 interface Tunnel0
  description NL-HQ-TUNNEL
@@ -196,13 +200,19 @@ router ospf 1
  network 172.16.1.0 0.0.0.3 area 0
  default-information originate
 !
+router bgp 64510
+ bgp log-neighbor-changes
+ network 203.0.113.128 mask 255.255.255.128
+ neighbor 203.0.113.1 remote-as 64500
+ neighbor 203.0.113.1 prefix-list ISP-IN in
+ neighbor 203.0.113.1 prefix-list ISP-OUT out
+!
 ip forward-protocol nd
 no ip http server
 no ip http secure-server
 !
 !
 ip nat inside source list NAT-INSIDE interface FastEthernet4 overload
-ip route 0.0.0.0 0.0.0.0 203.0.113.1
 ip ssh time-out 60
 ip ssh version 2
 !
@@ -217,6 +227,11 @@ ip access-list standard SNMP-ACER
  permit 10.10.99.10
  deny   any
 !
+!
+ip prefix-list ISP-IN seq 5 permit 0.0.0.0/0
+ip prefix-list ISP-IN seq 10 permit 198.51.100.1/32
+!
+ip prefix-list ISP-OUT seq 5 permit 203.0.113.128/25
 logging source-interface Loopback0
 logging host 10.10.99.10
 ipv6 ioam timestamp
@@ -230,7 +245,7 @@ control-plane
 banner motd ^C Authorized access only. Northline Systems. ^C
 !
 line con 0
- password 7 <removed>
+ password <removed>
  logging synchronous
  login local
  no modem enable
@@ -240,7 +255,7 @@ line 3
  no exec
 line vty 0 4
  access-class NOC-MGMT in
- password 7 <removed>
+ password <removed>
  login local
  transport input ssh
 line vty 5 15

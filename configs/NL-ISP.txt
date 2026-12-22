@@ -1,8 +1,9 @@
 Building configuration...
 
-Current configuration : 1287 bytes
+Current configuration : 1846 bytes
 !
-! No configuration change since last restart
+! Last configuration change at 15:04:49 UTC Tue Dec 22 2026
+! NVRAM config last updated at 13:58:18 UTC Tue Dec 22 2026
 !
 version 12.4
 service timestamps debug datetime msec
@@ -81,12 +82,27 @@ interface FastEthernet0/1
  duplex auto
  speed auto
 !
+router bgp 64500
+ no synchronization
+ bgp log-neighbor-changes
+ network 198.51.100.1 mask 255.255.255.255
+ neighbor 203.0.113.2 remote-as 64510
+ neighbor 203.0.113.2 default-originate
+ neighbor 203.0.113.2 prefix-list NL-HQ-IN in
+ neighbor 203.0.113.2 prefix-list NL-HQ-OUT out
+ no auto-summary
+!
 ip forward-protocol nd
 !
 !
 no ip http server
 no ip http secure-server
 !
+!
+ip prefix-list NL-HQ-IN seq 5 permit 203.0.113.128/25
+!
+ip prefix-list NL-HQ-OUT seq 5 permit 198.51.100.1/32
+ip prefix-list NL-HQ-OUT seq 10 permit 0.0.0.0/0
 no cdp log mismatch duplex
 !
 !
@@ -116,6 +132,7 @@ line aux 0
 line vty 0 4
  login
 !
+ntp clock-period 17179857
 ntp source FastEthernet0/1
 ntp server 192.0.2.2
 !

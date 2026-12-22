@@ -1,6 +1,6 @@
-# Northline Systems build: status through Day 26
+# Northline Systems build: status through Day 27
 
-Last updated: December 21, 2026. Next up: Day 27 (NL-127).
+Last updated: December 22, 2026. Next up: Day 28 (NL-128), break-fix.
 
 ## Repo and workflow
 
@@ -31,6 +31,9 @@ Device login username is `admin`.
 - Branch: 10.20.x.x. VLAN 30 users, VLAN 99 management (BR-R1 10.20.99.1, BR-SW1 10.20.99.2 static, DHCP off, gateway 10.20.99.1, MAC 18:69:45:42:20:75, set and verified Dec 21), native VLAN 999 on the branch trunk
 - Private WAN: VLAN 100, 172.16.0.0/30 on Fa3 of both routers (HQ .1, branch .2)
 - ISP circuits: VLAN 901 ISP-HQ 203.0.113.0/30 (HQ-R1 Fa4 is .2) and VLAN 902 ISP-BR 203.0.113.4/30 (BR-R1 Fa4 is .6). Both run through the 2950 (Fa0/21, Fa0/22) and trunk to the Acer on Fa0/23. No SVIs on these VLANs.
+- ISP to Acer NTP link: 192.0.2.0/30 on the ISP node's Fa0/1
+- HQ public block (stand-in): 203.0.113.128/25, HQ-R1 Loopback1 is 203.0.113.129, advertised to the ISP by BGP
+- BGP: HQ-R1 AS 64510, NL-ISP AS 64500, eBGP over 203.0.113.0/30
 - GRE/IPsec tunnel: 172.16.1.0/30 between the routers' ISP addresses
 
 ## Days completed
@@ -63,6 +66,7 @@ Device login username is `admin`.
 | 24 | NL-124 | Management lockdown: standard ACL NOC-MGMT (permit Acer 10.10.99.10, deny any log) as access-class in on vty 0-15 on HQ-R1, BR-R1 (SSH) and HQ-SW1 (Telnet; the 2950 accepted a named standard list here). Refusals counted on all three and logged to the Acer from the routers (IPACCESSLOGNP); failed login tested with a wrong password from the Acer. TACACS+ deferred |
 | 25 | NL-125 | Config backup script: Python/Netmiko on the Acer (scripts/backup_configs.py, scripts/inventory.csv, requirements.txt). Pulls running config from HQ-R1, BR-R1 (SSH) and HQ-SW1 (Telnet) into configs/, masks secrets, drops volatile lines, per-device failure handling, exit 1 on any failure, never commits. Paramiko pinned below 5 because the 881s only offer SHA1 key exchange. Run inside the venv (source ~/venvs/northline/bin/activate) |
 | 26 | NL-126 | Port mirroring: local SPAN session 1 on HQ-SW1, source Fa0/1 (HQ-R1 LAN trunk, both directions), destination Fa0/2 (description SPAN to Acer capture) to Acer USB adapter enx9c69d392e20c (unmanaged, no IP, IPv6 off). tcpdump capture showed ICMP, SNMPv3 and SSH; copies arrive untagged (encapsulation native), ingress disabled. Session survived a switch reload |
+| 27 | NL-127 | eBGP between HQ-R1 (AS 64510) and NL-ISP (AS 64500). ISP sends a default (default-originate) and 198.51.100.1/32; HQ sends only 203.0.113.128/25. Prefix lists in both directions on both routers. HQ-R1's static default removed, so its default is now BGP (AD 20). Outage test (ISP Fa0/0.901 shut, HQ-R1 Fa4 still up): session dropped on hold time after about 129 s, HQ-R1 fell back to BR-R1's OSPF default, HQ pings failed, branch kept internet |
 
 ## Coming up
 
@@ -92,3 +96,4 @@ Device login username is `admin`.
 - Day 24 follow-ups: both routers boot with a Feb 6 2036 date and log with it for 20+ minutes until NTP syncs (the Acer's receive timestamp is the reliable one); measure sync time after power-on. The 881s offer only SHA1 key exchange, which current macOS OpenSSH rejects by default; check for stronger SSH algorithms. Remove the unused type 7 line password on vty 0 4 of both routers (login local ignores it). TACACS+ against tac_plus on the Acer (stretch) not done. HQ-SW1 refusals show only in its counter until it becomes a syslog sender
 - Day 25 follow-ups: repeat the HQ-SW1 failure test with sha256sum before and after; unexplained rewrite of all three config files at 11:07 on Dec 19 (no device change, nothing in shell history); running vs startup drift check (stretch); scheduled backups; Paramiko <5 pin is security debt tied to the 881s' SHA1-only SSH (IOS 15.x has no SHA2 key exchange; real fix is newer hardware)
 - Day 26 follow-ups: NAT before/after capture by mirroring HQ-R1's ISP port (stretch, not done); real VLAN 10 host test needs another USB adapter (MacBook's adapter is now the Acer capture adapter); the capture proves the Acer still pings and SNMP-polls 10.20.50.1 and 10.10.30.1 (likely old LibreNMS); net-snmp on the Acer has no MIB names loaded (use numeric OIDs); BR-R1 advertises TCP MSS 536 to the Acer (non-connected destination) vs 1460 from HQ-R1
+- Day 27 follow-ups: HQ has no working internet backup through the branch. HQ-R1 does install BR-R1's OSPF default, but BR-R1 has only Vlan30 as NAT inside (Vlan100 is not), and it is unchecked whether its NAT-INSIDE ACL permits the HQ subnets. Shorter BGP timers or BFD for faster failure detection. BGP session password (stretch, not done); scripts/backup_configs.py does not mask BGP neighbor passwords, so add a pattern before setting one. HQ-R1 rollback line if BGP is ever removed: ip route 0.0.0.0 0.0.0.0 203.0.113.1
