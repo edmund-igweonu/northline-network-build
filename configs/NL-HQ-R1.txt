@@ -13,7 +13,7 @@ boot-end-marker
 !
 !
 logging buffered 51200 informational
-enable secret <removed>
+enable secret 5 <removed>
 !
 no aaa new-model
 clock timezone NST -3 30
@@ -74,7 +74,7 @@ archive
   logging enable
   notify syslog contenttype plaintext
   hidekeys
-username admin privilege 15 secret <removed>
+username admin privilege 15 secret 5 <removed>
 !
 !
 !
@@ -245,7 +245,7 @@ control-plane
 banner motd ^C Authorized access only. Northline Systems. ^C
 !
 line con 0
- password <removed>
+ password 7 <removed>
  logging synchronous
  login local
  no modem enable
@@ -255,7 +255,7 @@ line 3
  no exec
 line vty 0 4
  access-class NOC-MGMT in
- password <removed>
+ password 7 <removed>
  login local
  transport input ssh
 line vty 5 15

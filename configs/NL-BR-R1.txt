@@ -164,6 +164,8 @@ interface Vlan99
 interface Vlan100
  description WAN
  ip address 172.16.0.2 255.255.255.252
+ ip nat inside
+ ip virtual-reassembly in
  ip ospf network point-to-point
  ip ospf cost 10
 !
@@ -193,6 +195,7 @@ ip ssh version 2
 !
 ip access-list standard NAT-INSIDE
  permit 10.20.30.0 0.0.0.255
+ permit 10.10.0.0 0.0.255.255
 ip access-list standard NOC-MGMT
  permit 10.10.99.10
  deny   any log Denied
